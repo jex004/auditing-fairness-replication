@@ -86,3 +86,61 @@ def clean_df(df):
              'above-50k-income']]
     
     return df
+
+
+# Shared cleaning used by the modeling and experiment notebooks.
+def clean_data(raw_df):
+    df = raw_df.copy()
+
+    # Remove extra spaces and mark missing values
+    for col in df.select_dtypes(include=['object', 'string']).columns:
+        df[col] = df[col].str.strip()
+
+    df = df.replace('?', np.nan)
+
+    for col in df.select_dtypes(include=['object', 'string']).columns:
+        df[col] = df[col].fillna('Unknown')
+
+
+    income_labels = df['income'].str.rstrip('.')
+    df['above-50k-income'] = income_labels.map({
+        '<=50K': 0,
+        '>50K': 1
+    })
+    df['male-gender'] = df['sex'].map({'Female': 0, 'Male': 1})
+
+
+    df['US-native'] = (df['native-country'] == 'United-States').astype(int)
+
+    education_groups = {
+        1: 'Elementary', 2: 'Elementary',
+        3: 'Middle', 4: 'Middle',
+        5: 'HS Partial', 6: 'HS Partial',
+        7: 'HS Partial', 8: 'HS Partial',
+        9: 'HS Grad', 10: 'HS Grad',
+        11: 'Associate', 12: 'Associate',
+        13: 'Bachelors',
+        14: 'Masters', 15: 'Masters',
+        16: 'Doctorate'
+    }
+    df['education'] = df['education-num'].map(education_groups)
+
+    workclass_groups = {
+        'Private': 'Private',
+        'Federal-gov': 'Gov',
+        'Local-gov': 'Gov',
+        'State-gov': 'Gov',
+        'Self-emp-not-inc': 'Self-Employed',
+        'Self-emp-inc': 'Self-Employed',
+        'Without-pay': 'Unemployed',
+        'Never-worked': 'Unemployed',
+        'Unknown': 'Unknown'
+    }
+    df['workclass'] = df['workclass'].map(workclass_groups).fillna('Unknown')
+
+    return df[[
+        'age', 'male-gender', 'US-native', 'race',
+        'education', 'workclass', 'occupation',
+        'hours-per-week', 'marital-status', 'relationship',
+        'capital-gain', 'capital-loss', 'above-50k-income'
+    ]]

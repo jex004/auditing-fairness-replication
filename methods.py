@@ -1,16 +1,16 @@
-# Methods Code
+# Fairness tests used by income_experiments.ipynb
 
 import random
 import numpy as np
 
-def prepare_data(data):
+def prepare_data(data, labels, groups):
 
     """ Filters, pairs, and randomizes data"""
     
     # Take only subjects with >$50k of income (true positives)
-    positive_data = data[data['income'] == 1]
-    cond_A = positive_data[positive_data['sex'] == 'Male'].sample(frac=1, random_state=42).reset_index(drop=True)
-    cond_B = positive_data[positive_data['sex'] == 'Female'].sample(frac=1, random_state=42).reset_index(drop=True)
+    positive_data = data[labels == 1]
+    cond_A = positive_data[groups == 1].sample(frac=1, random_state=42).reset_index(drop=True)
+    cond_B = positive_data[groups == 0].sample(frac=1, random_state=42).reset_index(drop=True)
     
     # Test on matched pairs to compare the True Positive Rate fairly between both sexes
     n_pairs = min(len(cond_A), len(cond_B))
@@ -18,16 +18,16 @@ def prepare_data(data):
     return cond_A, cond_B, n_pairs
     
 
-def seq_hyp_test(alpha, data, model):
+def seq_hyp_test(alpha, data, labels, groups, model):
     """
     Squential Hypothesis Testing Algorithm
-    Returns true if the null hypothesis is rejected, returns false otherwise.
+    Returns the stopping time if the null hypothesis is rejected, otherwise np.nan.
 
     Hypotheses:
         H0 (Null): TPR_Male = TPR_Female (No difference in True Positive Rates)
         H1 (Alt):  TPR_Male != TPR_Female (Significant difference in True Positive Rates)
     """
-    cond_A, cond_B, n_pairs = prepare_data(data)
+    cond_A, cond_B, n_pairs = prepare_data(data, labels, groups)
     
     K = 1
     tp_A = 0
@@ -38,8 +38,8 @@ def seq_hyp_test(alpha, data, model):
     # Beginning of actual sequential hypothesis testing algorithm
     for i in range(n_pairs):
 
-        obs_A = cond_A[i]
-        obs_B = cond_B[i]
+        obs_A = cond_A.iloc[[i]]
+        obs_B = cond_B.iloc[[i]]
 
         if model.predict(obs_A) == 1:
             tp_A += 1
@@ -68,20 +68,20 @@ def seq_hyp_test(alpha, data, model):
         lambda_curr = lambda_next
 
         if K >= 1 / alpha:
-            return True
+            return i+1
     
     U = random.random()
     if K >= U / alpha:
-        return True
-    return False
+        return n_pairs
+    return np.nan
 
-def perm_test_m1(alpha, data, model, k):
+def perm_test_m1(alpha, data, label, groups, model, k):
 
     """
     Permuation Testing Method with No Correction for Repeated Tests
     """
 
-    cond_A, cond_B, n_pairs = prepare_data(data)
+    cond_A, cond_B, n_pairs = prepare_data(data, label, groups)
 
     n = min(len(cond_A), len(cond_B))
 
@@ -100,17 +100,17 @@ def perm_test_m1(alpha, data, model, k):
         p_value = permutation_test(pred_A, pred_B)
 
         if p_value <= alpha:
-            return True
+            return i+1
 
-    return False
+    return np.nan
 
-def perm_test_m2(alpha, data, model, k):
+def perm_test_m2(alpha, data, label, groups, model, k):
 
     """
     Permuation Testing Method with Bonferroni Correction for Repeated Tests
     """
 
-    cond_A, cond_B, n_pairs = prepare_data(data)
+    cond_A, cond_B, n_pairs = prepare_data(data, label, groups)
 
     n = min(len(cond_A), len(cond_B))
 
@@ -132,9 +132,9 @@ def perm_test_m2(alpha, data, model, k):
         alpha_j = alpha / (2 ** j)
 
         if p_value <= alpha_j:
-            return True
+            return i+1
 
-    return False
+    return np.nan
 
 def permutation_test(pred_A, pred_B, n_permutations=1000):
 
