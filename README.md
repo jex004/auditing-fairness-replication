@@ -70,4 +70,4 @@ Each notebook loads its own data and can run independently. Keep `etl.py` and `m
 
 ## AI Acknowledgements
 
-AI assistance was used primarily for documentation, including drafting this README, and for organizing and consolidating files to reduce duplicated code. It also helped translate the more complex mathematical equations in Chugg et al.’s paper into code, supported a review of the methodology in `methods.py` after we wrote the code ourselves, and helped in developing the code for the figures in `income_experiments.ipynb`.
+AI assistance was used primarily for documentation, including drafting this README, and for organizing and consolidating files to reduce duplicated code. It also helped translate the more complex mathematical equations in Chugg et al.’s paper into code, supported a review of the methodology in `methods.py` after we wrote the code ourselves, and helped in developing the code for the figures in `income_experiments.ipynb`. AI assistance was also used during exploratory data analysis, debugging Python code, exploring potential predictor variables, and interpreting model performance across different demographic groups.
