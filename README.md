@@ -49,9 +49,9 @@ Alternatively, open the notebooks in VS Code and select the `.venv` kernel. Inte
 
 Recommended reading and execution order:
 
-1. `eda.ipynb` ? data summaries and cleaning checks.
-2. `simple_modeling.ipynb` ? model and feature comparisons.
-3. `income_experiments.ipynb` ? fairness audit and simulation plots.
+1. `eda.ipynb`: data summaries and cleaning checks.
+2. `simple_modeling.ipynb`: model and feature comparisons.
+3. `income_experiments.ipynb`: fairness audit and simulation plots.
 
 Each notebook loads its own data and can run independently. Keep `etl.py` and `methods.py` in the repository folder, restart the kernel, and run cells from top to bottom. Outputs appear inside the notebooks. The Python modules do not need to be run separately.
 
